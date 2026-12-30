@@ -114,7 +114,9 @@ it("opens the selected note using a safe path segment", async () => {
 });
 
 import SidebarNotes from "@/app/notes/filter/@sidebar/default";
-import NotePreview from "@/app/@modal/(.)notes/[id]/page";
+import NotePreview from "@/app/@modal/(.)notes/[id]/NotePreview.client";
+import NotePreviewPage from "@/app/@modal/(.)notes/[id]/page";
+import FilterError from "@/app/notes/filter/[...slug]/error";
 import { fetchNotes } from "@/lib/api";
 const back = vi.hoisted(() => vi.fn());
 vi.mock("next/navigation", () => ({
@@ -238,4 +240,26 @@ it("hydrates a filtered page with the selected tag", async () => {
     "",
     1,
   ]);
+});
+
+it("hydrates the intercepted note without fetching twice", async () => {
+  get.mockResolvedValue({ data: item });
+  const preview = await NotePreviewPage({
+    params: Promise.resolve({ id: item.id }),
+  });
+  expect(preview.props.state.queries[0].queryKey).toEqual(["note", item.id]);
+  const client = new QueryClient({
+    defaultOptions: { queries: { staleTime: 60000 } },
+  });
+  render(<QueryClientProvider client={client}>{preview}</QueryClientProvider>);
+  expect(await screen.findByText(item.title)).toBeTruthy();
+  expect(get).toHaveBeenCalledTimes(1);
+  expect(get).toHaveBeenCalledWith(url + "/abc", { headers });
+});
+
+it("shows the list error inside the selected filter", () => {
+  render(<FilterError error={new Error("Unavailable")} />);
+  expect(screen.getByRole("alert").textContent).toBe(
+    "Could not fetch the list of notes. Unavailable",
+  );
 });
