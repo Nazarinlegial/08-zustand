@@ -1,5 +1,6 @@
 import { afterEach, expect, it, vi } from "vitest";
-import { GET, POST, DELETE } from "../app/api/notes/route";
+import { GET, POST } from "../app/api/notes/route";
+import { DELETE, GET as getOne } from "../app/api/notes/[id]/route";
 afterEach(() => {
   vi.unstubAllEnvs();
   vi.unstubAllGlobals();
@@ -63,7 +64,19 @@ it("allows a valid draft and limits deletion to one id", async () => {
   );
   expect(
     (await DELETE(new Request(url + "?id=n1", { method: "DELETE" }))).status,
+  ).toBe(400);
+  expect(
+    (await DELETE(new Request(url + "/n1", { method: "DELETE" }))).status,
   ).toBe(200);
   expect(serve.mock.calls[1][0].pathname).toBe("/api/notes/n1");
   expect(serve).toHaveBeenCalledTimes(2);
+});
+
+it("loads a single note by its path", async () => {
+  vi.stubEnv("NOTEHUB_TOKEN", "test-session");
+  const serve = vi.fn().mockResolvedValue(Response.json({ id: "n1" }));
+  vi.stubGlobal("fetch", serve);
+  const response = await getOne(new Request("http://localhost/api/notes/n1"));
+  expect(response.status).toBe(200);
+  expect(serve.mock.calls[0][0].pathname).toBe("/api/notes/n1");
 });

@@ -5,9 +5,9 @@ interface NotesClientProps {
   tag?: NoteTag;
 }
 import { useState } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { useDebouncedCallback } from "use-debounce";
-import { deleteNote, fetchNotes } from "@/lib/api";
+import { fetchNotes } from "@/lib/api";
 import SearchBox from "@/components/SearchBox/SearchBox";
 import Pagination from "@/components/Pagination/Pagination";
 import NoteList from "@/components/NoteList/NoteList";
@@ -17,28 +17,19 @@ export default function NotesClient({ tag }: NotesClientProps) {
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
 
-  const client = useQueryClient();
   const handleSearch = useDebouncedCallback((value: string) => {
     setSearch(value.trim());
     setPage(1);
   }, 350);
-  const { data, isLoading, isError, refetch } = useQuery({
+  const { data, isLoading, isError, isPlaceholderData, refetch } = useQuery({
     queryKey: ["notes", tag, search, page],
     queryFn: ({ signal }) =>
       fetchNotes({ page, perPage: 12, tag, search, signal }),
-  });
-  const remove = useMutation({
-    mutationFn: deleteNote,
-    onSuccess: async (removed) => {
-      if (
-        data?.notes.length === 1 &&
-        data.notes[0].id === removed.id &&
-        page > 1
-      ) {
-        setPage(page - 1);
-      }
-      await client.invalidateQueries({ queryKey: ["notes"] });
-    },
+    placeholderData: (previousData, previousQuery) =>
+      previousQuery?.queryKey[1] === tag &&
+      previousQuery?.queryKey[2] === search
+        ? previousData
+        : undefined,
   });
   return (
     <div className={css.app}>
@@ -64,14 +55,11 @@ export default function NotesClient({ tag }: NotesClientProps) {
           </button>
         </p>
       )}
-      {remove.isError && (
-        <p role="alert">Could not delete the note. Please try again.</p>
-      )}
       {data && data.notes.length > 0 && (
         <NoteList
           notes={data.notes}
-          onDelete={(id: string) => remove.mutate(id)}
-          deleting={remove.isPending}
+          isPlaceholderData={isPlaceholderData}
+          onPageEmpty={() => setPage((current) => Math.max(1, current - 1))}
         />
       )}
       {data?.notes.length === 0 && !isError && (

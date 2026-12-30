@@ -1,9 +1,22 @@
-import { pageMetadata } from "@/lib/metadata";
-export const metadata = pageMetadata(
-  "404 - Page not found",
-  "This page does not exist on NoteHub.",
-  "/404",
-);
+import type { Metadata } from "next";
+import { base } from "@/lib/metadata";
+const title = "404 - Page not found";
+const description = "This page does not exist on NoteHub.";
+const url = new URL("/404", base);
+export const metadata: Metadata = {
+  metadataBase: base,
+  title,
+  description,
+  alternates: { canonical: url },
+  openGraph: {
+    title,
+    description,
+    url,
+    type: "website",
+    siteName: "NoteHub",
+    images: ["https://ac.goit.global/fullstack/react/notehub-og-meta.jpg"],
+  },
+};
 import css from "./Home.module.css";
 export default function NotFound() {
   return (

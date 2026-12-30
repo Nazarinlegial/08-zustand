@@ -1,11 +1,24 @@
-import { pageMetadata } from "@/lib/metadata";
+import type { Metadata } from "next";
+import { base } from "@/lib/metadata";
 import NoteForm from "@/components/NoteForm/NoteForm";
 import css from "./CreateNote.module.css";
-export const metadata = pageMetadata(
-  "Create note | NoteHub",
-  "Write and tag a new note with automatic draft saving.",
-  "/notes/action/create",
-);
+const title = "Create note | NoteHub";
+const description = "Write and tag a new note with automatic draft saving.";
+const url = new URL("/notes/action/create", base);
+export const metadata: Metadata = {
+  metadataBase: base,
+  title,
+  description,
+  alternates: { canonical: url },
+  openGraph: {
+    title,
+    description,
+    url,
+    type: "website",
+    siteName: "NoteHub",
+    images: ["https://ac.goit.global/fullstack/react/notehub-og-meta.jpg"],
+  },
+};
 export default function CreateNote() {
   return (
     <main className={css.main}>

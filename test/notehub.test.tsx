@@ -197,7 +197,7 @@ it("retains the draft after cancel, restores it and clears it after success", as
 });
 it("preserves data if the server fails", async () => {
   post.mockRejectedValueOnce(new Error("failure"));
-  useNoteStore.getState().setDraft({ title: "Save me" });
+  useNoteStore.getState().setDraft({ ...initialDraft, title: "Save me" });
   openForm();
   await waitFor(() =>
     expect(

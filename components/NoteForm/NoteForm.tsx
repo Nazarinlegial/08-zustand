@@ -29,10 +29,11 @@ export default function NoteForm() {
     e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>,
   ) {
     const { name, value } = e.target;
-    if (name === "title" || name === "content") setDraft({ [name]: value });
+    if (name === "title" || name === "content")
+      setDraft({ ...draft, [name]: value });
     if (name === "tag") {
       const tag = tags.find((t) => t === value);
-      if (tag) setDraft({ tag });
+      if (tag) setDraft({ ...draft, tag });
     }
     setError("");
   }

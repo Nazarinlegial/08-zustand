@@ -11,7 +11,11 @@ export default function NotePreview() {
     data: note,
     isLoading,
     isError,
-  } = useQuery({ queryKey: ["note", id], queryFn: () => fetchNoteById(id) });
+  } = useQuery({
+    refetchOnMount: false,
+    queryKey: ["note", id],
+    queryFn: () => fetchNoteById(id),
+  });
   return (
     <Modal onClose={() => router.back()}>
       <button

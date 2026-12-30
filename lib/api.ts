@@ -17,27 +17,21 @@ interface FetchNotesResponse {
   notes: Note[];
   totalPages: number;
 }
-function headers() {
+function headers(serverToken?: string) {
   if (hosted) return undefined;
   const token =
-    (typeof window === "undefined"
-      ? process.env.NOTEHUB_TOKEN
-      : undefined
-    )?.trim() || process.env.NEXT_PUBLIC_NOTEHUB_TOKEN?.trim();
+    serverToken?.trim() || process.env.NEXT_PUBLIC_NOTEHUB_TOKEN?.trim();
   if (!token) throw new Error("NEXT_PUBLIC_NOTEHUB_TOKEN is missing");
   return { Authorization: `Bearer ${token}` };
 }
 
-export async function fetchNotes({
-  page,
-  perPage,
-  search,
-  tag,
-  signal,
-}: FetchNotesParams): Promise<FetchNotesResponse> {
+export async function fetchNotes(
+  { page, perPage, search, tag, signal }: FetchNotesParams,
+  serverToken?: string,
+): Promise<FetchNotesResponse> {
   const { data } = await axios.get<FetchNotesResponse>(url, {
     params: { page, perPage, ...(search && { search }), ...(tag && { tag }) },
-    headers: headers(),
+    headers: headers(serverToken),
     signal,
   });
   return data;
@@ -49,7 +43,7 @@ export async function createNote(note: NewNote): Promise<Note> {
 }
 
 function noteUrl(id: string) {
-  return url + (hosted ? "?id=" : "/") + encodeURIComponent(id);
+  return url + "/" + encodeURIComponent(id);
 }
 export async function deleteNote(id: Note["id"]): Promise<Note> {
   const { data } = await axios.delete<Note>(noteUrl(id), {
@@ -58,9 +52,12 @@ export async function deleteNote(id: Note["id"]): Promise<Note> {
   return data;
 }
 
-export async function fetchNoteById(id: string): Promise<Note> {
+export async function fetchNoteById(
+  id: string,
+  serverToken?: string,
+): Promise<Note> {
   const { data } = await axios.get<Note>(noteUrl(id), {
-    headers: headers(),
+    headers: headers(serverToken),
   });
   return data;
 }

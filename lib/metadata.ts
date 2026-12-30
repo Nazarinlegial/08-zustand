@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 const host =
   process.env.VERCEL_PROJECT_PRODUCTION_URL || process.env.VERCEL_URL;
-const base = new URL(host ? "https://" + host : "http://localhost:3000");
+export const base = new URL(host ? "https://" + host : "http://localhost:3000");
 export function pageMetadata(
   title: string,
   description: string,
@@ -14,6 +14,8 @@ export function pageMetadata(
     description,
     alternates: { canonical: url },
     openGraph: {
+      type: "website",
+      siteName: "NoteHub",
       title,
       description,
       url,

@@ -9,7 +9,11 @@ export default function NoteDetailsClient() {
     data: note,
     isLoading,
     isError,
-  } = useQuery({ queryKey: ["note", id], queryFn: () => fetchNoteById(id) });
+  } = useQuery({
+    refetchOnMount: false,
+    queryKey: ["note", id],
+    queryFn: () => fetchNoteById(id),
+  });
   if (isLoading) return <p>Loading, please wait...</p>;
   if (isError || !note) return <p>Something went wrong.</p>;
   return (

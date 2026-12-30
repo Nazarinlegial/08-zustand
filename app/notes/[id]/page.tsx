@@ -1,9 +1,10 @@
+import type { Metadata } from "next";
 import {
   dehydrate,
   HydrationBoundary,
   QueryClient,
 } from "@tanstack/react-query";
-import { fetchNoteById } from "@/lib/api";
+import { fetchNoteById } from "@/lib/serverApi";
 import NoteDetailsClient from "./NoteDetails.client";
 interface NoteDetailsProps {
   params: Promise<{ id: string }>;
@@ -11,7 +12,9 @@ interface NoteDetailsProps {
 import { cache } from "react";
 import { pageMetadata } from "@/lib/metadata";
 const load = cache(fetchNoteById);
-export async function generateMetadata({ params }: NoteDetailsProps) {
+export async function generateMetadata({
+  params,
+}: NoteDetailsProps): Promise<Metadata> {
   const { id } = await params;
   const note = await load(id).catch(() => null);
   return pageMetadata(

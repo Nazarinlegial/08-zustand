@@ -1,9 +1,10 @@
+import type { Metadata } from "next";
 import {
   dehydrate,
   HydrationBoundary,
   QueryClient,
 } from "@tanstack/react-query";
-import { fetchNotes } from "@/lib/api";
+import { fetchNotes } from "@/lib/serverApi";
 import NotesClient from "./Notes.client";
 export const dynamic = "force-dynamic";
 import { tags } from "@/types/note";
@@ -12,7 +13,9 @@ interface NotesProps {
   params: Promise<{ slug: string[] }>;
 }
 import { pageMetadata } from "@/lib/metadata";
-export async function generateMetadata({ params }: NotesProps) {
+export async function generateMetadata({
+  params,
+}: NotesProps): Promise<Metadata> {
   const { slug } = await params;
   const filter = slug[0] === "all" ? "All" : slug[0];
   return pageMetadata(
